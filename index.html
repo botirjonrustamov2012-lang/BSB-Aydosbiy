@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>O'zbekiston Muzeylari — To'liq Qo'llanma</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0906;
+  --bg2:#110f0b;
+  --cream:#f2ece0;
+  --gold:#c8a84b;
+  --gold2:#e6c96e;
+  --rust:#8b3a2a;
+  --teal:#2a5c5a;
+  --muted:#7a7060;
+  --border:rgba(200,168,75,0.2);
+  --text:#e0d8c8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;overflow-x:hidden}
+
+/* NOISE */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,9,6,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:16px 48px}
+.nav-brand{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);text-decoration:none;letter-spacing:.05em}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase;transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 64px 80px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(200,168,75,.07) 0%,transparent 70%)}
+
+/* 🖼️ HERO RASM — src ni o'zgartiring */
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;filter:sepia(30%)}
+
+.hero-inner{position:relative;z-index:2;max-width:720px}
+.hero-tag{font-size:11px;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:14px}
+.hero-tag::before{content:'';width:36px;height:1px;background:var(--gold);display:block}
+h1{font-family:'Playfair Display',serif;font-size:clamp(44px,6vw,82px);line-height:1.06;font-weight:400;color:var(--cream);margin-bottom:24px}
+h1 em{font-style:italic;color:var(--gold2)}
+.hero-p{font-size:17px;color:var(--muted);line-height:1.8;max-width:560px;margin-bottom:40px;font-family:'Cormorant Garamond',serif}
+.hero-stats{display:flex;gap:48px;margin-top:20px}
+.stat-val{font-family:'Playfair Display',serif;font-size:36px;color:var(--gold);display:block}
+.stat-lbl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.hero-scroll{position:absolute;right:64px;bottom:48px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.hero-scroll span{width:1px;height:60px;background:linear-gradient(to bottom,var(--gold),transparent)}
+
+/* SECTIONS */
+section{padding:96px 64px}
+.sec-label{font-size:11px;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.sec-title{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);font-weight:400;color:var(--cream);margin-bottom:8px}
+.sec-sub{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--muted);margin-bottom:56px;line-height:1.7}
+.divider{height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:0 64px}
+
+/* ── MUZEYLAR KARTOCHKALARI ── */
+.museum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--border)}
+.museum-card{background:var(--bg2);display:grid;grid-template-columns:300px 1fr;min-height:340px;transition:background .4s;cursor:default}
+.museum-card:hover{background:#16130e}
+
+/* 🖼️ MUZEY RASMI — src ni o'zgartiring */
+.museum-card .mc-img{width:300px;height:100%;object-fit:cover;filter:grayscale(20%);transition:filter .5s}
+.museum-card:hover .mc-img{filter:grayscale(0%)}
+.mc-img-placeholder{width:300px;background:linear-gradient(135deg,#1a1710 0%,#222019 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mc-img-placeholder span{font-family:'Playfair Display',serif;font-size:48px;color:var(--border)}
+
+.mc-body{padding:36px 40px;display:flex;flex-direction:column;justify-content:space-between}
+.mc-num{font-size:11px;letter-spacing:.3em;color:var(--gold);margin-bottom:12px}
+.mc-name{font-family:'Playfair Display',serif;font-size:22px;color:var(--cream);margin-bottom:6px;line-height:1.3}
+.mc-city{font-size:13px;color:var(--gold);letter-spacing:.15em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.mc-city::before{content:'◆';font-size:7px}
+.mc-desc{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--muted);line-height:1.75;flex:1;margin-bottom:20px}
+.mc-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:4px 12px;border:1px solid var(--border);color:var(--muted)}
+.mc-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1px solid var(--border);padding-top:20px}
+.mc-meta-item label{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.mc-meta-item span{font-size:13px;color:var(--text)}
+
+/* ── VILOYATLAR ── */
+.regions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.region-card{background:var(--bg2);border:1px solid var(--border);padding:28px;transition:border-color .3s}
+.region-card:hover{border-color:var(--gold)}
+.region-icon{font-size:28px;margin-bottom:14px}
+.region-name{font-family:'Playfair Display',serif;font-size:18px;color:var(--cream);margin-bottom:10px}
+.region-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.region-list li{font-size:14px;color:var(--muted);padding-left:14px;position:relative;line-height:1.5}
+.region-list li::before{content:'—';position:absolute;left:0;color:var(--gold);font-size:11px;top:2px}
+
+/* ── TARIXI ── */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:grid;grid-template-columns:120px 1px 1fr;gap:0 32px;padding-bottom:48px;position:relative}
+.tl-year{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);text-align:right;padding-top:2px}
+.tl-line{background:var(--border);position:relative}
+.tl-line::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--bg)}
+.tl-content{padding-left:0}
+.tl-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--cream);margin-bottom:8px}
+.tl-text{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--muted);line-height:1.7}
+
+/* ── QIZIQARLI FAKTLAR ── */
+.facts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border)}
+.fact-card{background:var(--bg2);padding:36px 28px;text-align:center}
+.fact-num{font-family:'Playfair Display',serif;font-size:48px;color:var(--gold);line-height:1;margin-bottom:10px}
+.fact-title{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.fact-desc{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--text);line-height:1.6}
+
+/* ── AMALIY SAN'AT MUZEYI MAXSUS ── */
+.special-card{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);margin-top:56px}
+.special-img-col{position:relative;min-height:480px;overflow:hidden}
+/* 🖼️ AMALIY SAN'AT RASM */
+.special-img-col img{width:100%;height:100%;object-fit:cover;filter:sepia(15%)}
+.special-img-overlay{position:absolute;inset:0;background:linear-gradient(to right,transparent 60%,var(--bg2))}
+.special-body{background:var(--bg2);padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
+.special-quote{font-family:'Playfair Display',serif;font-size:15px;font-style:italic;color:var(--gold);border-left:2px solid var(--gold);padding-left:20px;margin:24px 0;line-height:1.6}
+
+/* ── MANZILLAR ── */
+.address-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.addr-card{background:var(--bg2);border:1px solid var(--border);padding:28px 32px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.addr-name{font-family:'Playfair Display',serif;font-size:17px;color:var(--cream);margin-bottom:8px}
+.addr-detail{font-size:14px;color:var(--muted);line-height:1.7}
+.addr-badge{background:var(--rust);color:#fff;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:4px 10px;white-space:nowrap;height:fit-content}
+.addr-badge.teal{background:var(--teal)}
+.addr-badge.gold{background:rgba(200,168,75,.2);color:var(--gold);border:1px solid var(--border)}
+
+/* ── FOOTER ── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:60px 64px 32px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px}
+.ft-brand{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);margin-bottom:16px}
+.ft-about{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--muted);line-height:1.7}
+.ft-col h4{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.ft-col a{display:block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:10px;transition:color .3s}
+.ft-col a:hover{color:var(--cream)}
+.ft-bottom{background:var(--bg2);border-top:1px solid var(--border);padding:20px 64px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:14px 20px}
+  .nav-links{display:none}
+  .hero,.hero-scroll{padding:0 20px 60px}
+  section{padding:60px 20px}
+  .divider{margin:0 20px}
+  .museum-card{grid-template-columns:1fr;min-height:auto}
+  .museum-card .mc-img,.mc-img-placeholder{width:100%;height:220px}
+  .museum-grid{grid-template-columns:1fr}
+  .regions-grid{grid-template-columns:1fr}
+  .facts-grid{grid-template-columns:repeat(2,1fr)}
+  .special-card{grid-template-columns:1fr}
+  .address-grid{grid-template-columns:1fr}
+  footer{grid-template-columns:1fr;padding:40px 20px 20px}
+  .ft-bottom{padding:16px 20px;flex-direction:column;gap:6px}
+  .hero-stats{gap:24px}
+  .tl-item{grid-template-columns:80px 1px 1fr;gap:0 18px}
+  .mc-meta{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a class="nav-brand" href="#">O'zbekiston Muzeylari</a>
+  <ul class="nav-links">
+    <li><a href="#muzeylar">Muzeylar</a></li>
+    <li><a href="#viloyatlar">Viloyatlar</a></li>
+    <li><a href="#tarixi">Tarixi</a></li>
+    <li><a href="#faktlar">Faktlar</a></li>
+    <li><a href="#manzillar">Manzillar</a></li>
+  </ul>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- 🖼️ ASOSIY FON RASM — src ni o'zgartiring -->
+  <img class="hero-img" src="1..jpg" alt="O'zbekiston muzey"/>
+
+  <div class="hero-inner">
+    <div class="hero-tag">Madaniy Meros Qo'llanmasi</div>
+    <h1>O'zbekiston<br/><em>Muzeylari</em></h1>
+    <p class="hero-p">
+      350 dan ortiq muzey va ko'rgazma muassasasi — millionlab eksponat,
+      ming yillik tarix va betakror madaniy meros. Qadimgi Samarqand,
+      Buxoro, Xiva va zamonaviy Toshkent — barchasi bu erda.
+    </p>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-val">350+</span>
+        <div class="stat-lbl">Muzey</div>
+      </div>
+      <div>
+        <span class="stat-val">2,17M</span>
+        <div class="stat-lbl">Eksponat</div>
+      </div>
+      <div>
+        <span class="stat-val">1876</span>
+        <div class="stat-lbl">Ilk muzey yili</div>
+      </div>
+      <div>
+        <span class="stat-val">90</span>
+        <div class="stat-lbl">Davlat muzeyi</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">Pastga<span></span></div>
+</div>
+
+<!-- ══ QIZIQARLI FAKTLAR ══ -->
+<section id="faktlar" style="padding-top:0">
+  <div class="facts-grid">
+    <div class="fact-card reveal">
+      <div class="fact-num">350+</div>
+      <div class="fact-title">Jami muzeylar</div>
+      <div class="fact-desc">O'zbekistonda 350 dan ortiq muzey va ko'rgazma muassasasi faoliyat ko'rsatadi</div>
+    </div>
+    <div class="fact-card reveal">
+      <div class="fact-num">90</div>
+      <div class="fact-title">Davlat muzeylari</div>
+      <div class="fact-desc">Madaniyat vazirligi tasarrufida 79 ta, shundan 32 tasi filial muzeylardir</div>
+    </div>
+    <div class="fact-card reveal">
+      <div class="fact-num">2,17M</div>
+      <div class="fact-title">Eksponatlar</div>
+      <div class="fact-desc">Barcha muzeylar fondida saqlanayotgan jami eksponatlar soni 2 million 170 mingdan oshgan</div>
+    </div>
+    <div class="fact-card reveal">
+      <div class="fact-num">1876</div>
+      <div class="fact-title">Birinchi muzey</div>
+      <div class="fact-desc">Toshkentdagi ilk muzey — hozirgi O'zbekiston tarixi davlat muzeyiga asos solingan yil</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ ASOSIY MUZEYLAR ══ -->
+<section id="muzeylar">
+  <div class="sec-label">Eng mashhur muzeylar</div>
+  <h2 class="sec-title">O'zbekistonning Yirik Muzeylari</h2>
+  <p class="sec-sub">Mamlakat bo'ylab tarqalgan, jahon miqyosida tan olingan va ko'plab sayyohlarni o'ziga jalb etuvchi muzeylar</p>
+
+  <div class="museum-grid">
+
+    <!-- 1. O'ZBEKISTON TARIXI DAVLAT MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="6..jpg" alt="O'zbekiston tarixi davlat muzeyi" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">🏛</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">01 — Toshkent</div>
+          <div class="mc-name">O'zbekiston Tarixi Davlat Muzeyi</div>
+          <div class="mc-city">Toshkent</div>
+          <p class="mc-desc">
+            1876-yilda tashkil etilgan O'zbekistondagi eng qadimiy muzey. 1992-yilda mustaqillik sharofati bilan
+            qayta tashkil etildi. Fondida 250 mingga yaqin eksponat mavjud — numizmatika, arxeologiya,
+            tangashunoslik va etnografiyaga oid ko'plab qimmatli jamlamalar bor. Muzey ekspozitsiyasi
+            O'zbekiston hududidagi tarixiy-madaniy jarayonlarning eng qadimgi davrlardan boshlab
+            hozirga qadar bo'lgan taraqqiyotini aks ettiradi. Ibtidoiy tuzimdan boshlab
+            mustaqillik davrigacha bo'lgan barcha tarixiy bosqichlar yoritilgan.
+            Zallarida miloddan avvalgi 2 ming yillikka oid Sopollitepa topilmalari ham mavjud.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Tarix</span>
+            <span class="tag">Arxeologiya</span>
+            <span class="tag">Numizmatika</span>
+            <span class="tag">Etnografiya</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>1876-yil</span></div>
+          <div class="mc-meta-item"><label>Eksponatlar</label><span>250 000+</span></div>
+          <div class="mc-meta-item"><label>Manzil</label><span>Sharaf Rashidov ko'chasi, 3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. TEMURIYLAR TARIXI DAVLAT MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="1..jpg" alt="Temuriylar tarixi davlat muzeyi" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">🏰</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">02 — Toshkent</div>
+          <div class="mc-name">Temuriylar Tarixi Davlat Muzeyi</div>
+          <div class="mc-city">Toshkent</div>
+          <p class="mc-desc">
+            1996-yil 18-oktabrda Amir Temur tavalludining 660 yilligi munosabati bilan ochilgan.
+            Uch qavatli yumaloq bino — balandligi 31 metr, diametri 70 metr. Binoning ichki qismi
+            marmar, noyob rasmlar, betakror naqshlar va 20 kg oltin suvi bilan bezatilgan.
+            Balandligi 8,5 metr bo'lgan "Zumrad" qandilida 106 ming billur marjon bor.
+            Zallar devorlarida Amir Temur hayotini aks ettiruvchi freskalar mavjud.
+            Fondida 5000 dan ortiq eksponat: qo'lyozmalar, kumush tangalar, qurol-yarog',
+            zargarlik buyumlari, Ulug'bekning astronomik asboblari mavjud.
+            Muzey O'zbekiston Respublikasining "Davlat noyob ilmiy ob'yektlari ro'yxati"ga kiritilgan.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Temuriylar</span>
+            <span class="tag">Amir Temur</span>
+            <span class="tag">Qo'lyozmalar</span>
+            <span class="tag">San'at</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>1996-yil</span></div>
+          <div class="mc-meta-item"><label>Eksponatlar</label><span>5 000+</span></div>
+          <div class="mc-meta-item"><label>Manzil</label><span>Amir Temur xiyoboni</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. SAVITSKIY MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="2..jpg" alt="Savitskiy muzeyi Nukus" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">🎨</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">03 — Nukus</div>
+          <div class="mc-name">I.V. Savitskiy nomidagi Qoraqalpog'iston Davlat San'at Muzeyi</div>
+          <div class="mc-city">Nukus, Qoraqalpog'iston</div>
+          <p class="mc-desc">
+            "Cho'ldagi Luvr" — Guardian nashrining ta'rifi. 1966-yilda Igor Savitskiy tashabbusi bilan tashkil etilgan.
+            1984-yildan uning nomi bilan ataladi. Kolleksiyasida 100 000 ga yaqin eksponat mavjud.
+            Sovet davrida taqiqlangan avangard rassomlarning noyob asarlari bu yerda saqlanib qolgan —
+            Turkiston avangardi: L.Popova, A.Volkov, V.Lisenko va boshqalar.
+            Aleksandr Volkovning 500 dan ortiq asari ham muzeyda saqlanadi.
+            New York Times: "Albatta borish lozim bo'lgan joy" deb baholagan.
+            Muzey Xalqaro Muzeylar Qo'mitasi (IKOM) a'zosi. AQSh, Fransiya, Germaniya,
+            Italiya, Yaponiyada ko'rgazmalar o'tkazgan. 6,9 ming kv.m maydon.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Avangard</span>
+            <span class="tag">Qoraqalpoq san'ati</span>
+            <span class="tag">Tasviriy san'at</span>
+            <span class="tag">Arxeologiya</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>1966-yil</span></div>
+          <div class="mc-meta-item"><label>Eksponatlar</label><span>100 000+</span></div>
+          <div class="mc-meta-item"><label>Maydon</label><span>6 900 kv.m</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. O'ZBEKISTON DAVLAT SAN'AT MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="3..jpg" alt="O'zbekiston davlat san'at muzeyi" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">🖼</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">04 — Toshkent</div>
+          <div class="mc-name">O'zbekiston Davlat San'at Muzeyi</div>
+          <div class="mc-city">Toshkent</div>
+          <p class="mc-desc">
+            O'rta Osiyoda ilk bor tashkil etilgan badiiy muzey. 1918-yilda Toshkent shahrida
+            Xalq universiteti muzeyi sifatida asos solingan. O'rta Osiyoda yashab ijod etgan
+            rassomlarning 250 ga yaqin san'at asarlari to'plangan. Muzey fondi 50 mingdan ortiq
+            eksponatlarga ega. Binoning 4 tomoniga O'zbekistonda ishlab chiqarilgan zamonaviy
+            oynalar o'rnatilgan — zallarni bir xilda mayin yoritib turadi, bu esa san'at
+            asarlarini tabiiy yorug'likda ko'rish imkonini beradi. Manzil: Amir Temur shohko'chasi, 16.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Rangtasvir</span>
+            <span class="tag">Haykaltaroshlik</span>
+            <span class="tag">Grafika</span>
+            <span class="tag">Zamonaviy san'at</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>1918-yil</span></div>
+          <div class="mc-meta-item"><label>Eksponatlar</label><span>50 000+</span></div>
+          <div class="mc-meta-item"><label>Manzil</label><span>A.Temur ko'chasi, 16</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. AMALIY SAN'AT MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="4..jpg" alt="Amaliy san'at va hunarmandchilik tarixi davlat muzeyi" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">🏺</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">05 — Toshkent</div>
+          <div class="mc-name">Amaliy San'at va Hunarmandchilik Tarixi Davlat Muzeyi</div>
+          <div class="mc-city">Toshkent</div>
+          <p class="mc-desc">
+            1927-yilda O'zbekiston ustalarining eng yaxshi ijod namunalari ko'rgazmasi sifatida tashkil qilingan.
+            1997-yilda "O'zbekiston amaliy san'at muzeyi" maqomiga ega bo'ldi.
+            Muzey binosi xalq me'morligi va bezak san'atining nodir namunasi hisoblanadi —
+            uni qurish va bezashda Buxoro, Samarqand, Toshkent, Xiva shaharlaridan kelgan ustalar qatnashgan.
+            Bino ganch va yog'och o'ymakorligi, naqqoshlik bilan jozibador bezatilgan.
+            Milliy gilamlar, kashtachilik, zargarlik, kulolchilik, o'ymakorlik asarlari namoyish etilgan.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Hunarmandchilik</span>
+            <span class="tag">Milliy bezak</span>
+            <span class="tag">Gilamchilik</span>
+            <span class="tag">Kashtachilik</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>1927-yil</span></div>
+          <div class="mc-meta-item"><label>Turi</label><span>Amaliy san'at</span></div>
+          <div class="mc-meta-item"><label>Manzil</label><span>Rashidov ko'chasi, 15</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. TERMIZ ARXEOLOGIYA MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="5..jpg" alt="Termiz arxeologiya muzeyi" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">⚱</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">06 — Termiz</div>
+          <div class="mc-name">Termiz Arxeologiya Muzeyi</div>
+          <div class="mc-city">Termiz, Surxondaryo</div>
+          <p class="mc-desc">
+            2002-yilda Termiz shahrining 2500-yillik yubileyi munosabati bilan rasman ochilgan.
+            Ko'plab eksponatlar arxeologik yodgorliklar va topilmalar bo'lib, hudud geografiyasi bilan bog'liq.
+            Makedoniyalik Iskandarning bosqinidan to Yunon-Baqtriya podsholigining qulashigacha bo'lgan
+            davrni yorituvchi eksponatlar mavjud. Numizmatika zalida qimmatbaho tangalar to'plami,
+            ayvon ostidagi galereyada katta hajmdagi eksponatlar joylashgan.
+            Kutubxonada 3700 dan ortiq qo'lyozma, tarixiy adabiyot va badiiy kitoblar mavjud.
+            Budda davri, Kushon sulolasi, Qadimgi Baqtriya madaniyatiga oid topilmalar.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Arxeologiya</span>
+            <span class="tag">Antik davr</span>
+            <span class="tag">Numizmatika</span>
+            <span class="tag">Budda san'ati</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>2002-yil</span></div>
+          <div class="mc-meta-item"><label>Kutubxona</label><span>3 700+ kitob</span></div>
+          <div class="mc-meta-item"><label>Shahar tarixi</label><span>2500 yil</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. SAMARQAND TARIXI MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="2..jpg" alt="Samarqand shahar tarixi muzeyi" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">🕌</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">07 — Samarqand</div>
+          <div class="mc-name">Samarqand Shahar Tarixi Muzeyi (Afrosiyob)</div>
+          <div class="mc-city">Samarqand</div>
+          <p class="mc-desc">
+            1970-yilda tashkil etilgan. Muzey Afrosiyob shaharchasida —
+            Samarqandning qadimiy, mo'g'ullar istilosigacha bo'lgan qismida joylashgan.
+            Ekspozitsiya zallarida miloddan avvalgi birinchi ming yillikning o'rtalaridan
+            XIII asrning boshlarigacha bo'lgan shahar tarixini yorituvchi eksponatlar namoyish etilgan.
+            Eng noyob eksponat — VII asrga oid "Afrosiyob frescalari" (devordagi rasmlar) —
+            Samarqandning poytaxt bo'lgan davrini aks ettiruvchi yagona to'liq freska davri.
+            Ipak yo'li va Samarqandning savdo-madaniy aloqalari ham keng yoritilgan.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Afrosiyob</span>
+            <span class="tag">Freska</span>
+            <span class="tag">Ipak Yo'li</span>
+            <span class="tag">Qadimgi shahar</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>1970-yil</span></div>
+          <div class="mc-meta-item"><label>Davr</label><span>M.av. 500 — XIII asr</span></div>
+          <div class="mc-meta-item"><label>Manzil</label><span>Afrosiyob xarobasi</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. OLIMPIYA SHON-SHUHRATI MUZEYI -->
+    <div class="museum-card reveal">
+      <!-- 🖼️ src ni o'zgartiring -->
+      <div class="mc-img-placeholder">
+        <img class="mc-img" src="3..jpg" alt="Olimpiya shon-shuhrati muzeyi" onerror="this.style.display='none';this.parentElement.querySelector('span').style.display='flex'"/>
+        <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:56px">🏅</span>
+      </div>
+      <div class="mc-body">
+        <div>
+          <div class="mc-num">08 — Toshkent</div>
+          <div class="mc-name">Olimpiya Shon-Shuhrati Muzeyi</div>
+          <div class="mc-city">Toshkent</div>
+          <p class="mc-desc">
+            1996-yil 1-sentabrda Toshkentda ochilgan — Osiyo qit'asida yagona bo'lgan Olimpiya shon-shuhrati muzeyi.
+            O'zbekistonlik sportchilarning jahon miqyosida erishgan yutuqlari va ishtiroklari haqida ko'plab ma'lumotlar beradi.
+            Olimpiya medallarining nusxalari, sport asbob-uskunalari, mashhur sportchilarning shaxsiy buyumlari,
+            fotografiyalar va videoyozuvlar mavjud. O'zbek bokschilar, kurashchilar, gimnastika va
+            yengil atletika yulduzlarining rekordlari qayd etilgan. Muzey sportga qiziquvchi yoshlarni
+            tarbiyalashda muhim ma'rifiy rol o'ynaydi.
+          </p>
+          <div class="mc-tags">
+            <span class="tag">Sport</span>
+            <span class="tag">Olimpiya</span>
+            <span class="tag">Medallar</span>
+            <span class="tag">Rekordlar</span>
+          </div>
+        </div>
+        <div class="mc-meta">
+          <div class="mc-meta-item"><label>Tashkil etilgan</label><span>1996-yil</span></div>
+          <div class="mc-meta-item"><label>O'ziga xoslik</label><span>Osiyoda yagona</span></div>
+          <div class="mc-meta-item"><label>Turi</label><span>Sport muzeyi</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /museum-grid -->
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ VILOYATLAR BO'YICHA ══ -->
+<section id="viloyatlar">
+  <div class="sec-label">Hududlar bo'yicha</div>
+  <h2 class="sec-title">Viloyatlar Bo'yicha Muzeylar</h2>
+  <p class="sec-sub">O'zbekistonning barcha viloyatlarida o'lkashunoslik va ixtisoslashgan muzeylar mavjud</p>
+
+  <div class="regions-grid">
+
+    <div class="region-card reveal">
+      <div class="region-icon">🏙</div>
+      <div class="region-name">Toshkent</div>
+      <ul class="region-list">
+        <li>O'zbekiston tarixi davlat muzeyi (1876)</li>
+        <li>Temuriylar tarixi davlat muzeyi (1996)</li>
+        <li>O'zbekiston davlat san'at muzeyi (1918)</li>
+        <li>Amaliy san'at va hunarmandchilik tarixi muzeyi</li>
+        <li>Olimpiya shon-shuhrati muzeyi</li>
+        <li>O'zbekiston tabiat muzeyi</li>
+        <li>Qurolli kuchlar muzeyi</li>
+        <li>Islom Karimov muzeyi</li>
+        <li>Oybek uy-muzeyi</li>
+        <li>G'ofur G'ulom uy-muzeyi</li>
+        <li>O'rol Tansiqboyev uy-muzeyi</li>
+        <li>Mukarramaxonim uy-muzeyi</li>
+        <li>Shahidlar xotirasi muzeyi</li>
+      </ul>
+    </div>
+
+    <div class="region-card reveal">
+      <div class="region-icon">🕌</div>
+      <div class="region-name">Samarqand</div>
+      <ul class="region-list">
+        <li>Samarqand shahar tarixi muzeyi (Afrosiyob, 1970)</li>
+        <li>Ulug'bek observatoriyasi muzeyi</li>
+        <li>Amir Temur tarixi muzeyi</li>
+        <li>O'lkashunoslik muzeyi</li>
+        <li>Samarqand davlat arxitektura-san'at qo'riqxonasi</li>
+        <li>Registon ansamblining ko'rgazma zallari</li>
+        <li>Islom shoir Nazar o'gli uy-muzeyi (viloyatda)</li>
+      </ul>
+    </div>
+
+    <div class="region-card reveal">
+      <div class="region-icon">🏯</div>
+      <div class="region-name">Buxoro</div>
+      <ul class="region-list">
+        <li>Buxoro davlat tarixiy-me'moriy muzey-qo'riqxonasi</li>
+        <li>Ark qal'asi muzeyi</li>
+        <li>Fayz&nbsp;ulo'h madrasasi ko'rgazma zali</li>
+        <li>O'lkashunoslik va tarix muzeyi</li>
+        <li>Buxoro amirligiga oid eksponatlar</li>
+      </ul>
+    </div>
+
+    <div class="region-card reveal">
+      <div class="region-icon">🏰</div>
+      <div class="region-name">Xorazm / Xiva</div>
+      <ul class="region-list">
+        <li>Ichan Qal'a tarixiy muzey-qo'riqxonasi</li>
+        <li>Al-Xorazmiy va Beruniy nomidagi Xorazm tarixi muzeyi</li>
+        <li>Xorazm amaliy san'ati va tarixi muzeyi (Xiva)</li>
+        <li>Alisher Navoiy uy-muzeyi (Xonqa tumani)</li>
+        <li>Muhammad Rahimxon saroyidagi ko'rgazma</li>
+      </ul>
+    </div>
+
+    <div class="region-card reveal">
+      <div class="region-icon">🎨</div>
+      <div class="region-name">Qoraqalpog'iston</div>
+      <ul class="region-list">
+        <li>I.V.Savitskiy nomidagi san'at muzeyi (1966, Nukus)</li>
+        <li>Qoraqalpog'iston Respublikasi tarixi va madaniyati davlat muzeyi (1929)</li>
+        <li>Berdaq nomidagi Qoraqalpoq adabiyoti tarixi davlat muzeyi (2002)</li>
+        <li>Mo'ynoq ekologiya muzeyi</li>
+        <li>Orol dengizi tarixi muzeyi</li>
+        <li>Ellikqal'a tumani arxeologiya va tarix muzeyi</li>
+      </ul>
+    </div>
+
+    <div class="region-card reveal">
+      <div class="region-icon">🏺</div>
+      <div class="region-name">Surxondaryo / Farg'ona / Andijon</div>
+      <ul class="region-list">
+        <li>Termiz arxeologiya muzeyi (2002)</li>
+        <li>Farg'ona viloyat o'lkashunoslik muzeyi</li>
+        <li>Andijon viloyati tarixi va madaniyati davlat muzeyi (1934)</li>
+        <li>Bobur yodgorligi bo'limi (Andijon, 1997)</li>
+        <li>Andijon viloyat adabiyot va san'at muzeyi (1989)</li>
+        <li>Namanganda Boborahim Mashrab muzeyi</li>
+        <li>Narifxon Abuchaqonov nomidagi maqomchilar muzeyi</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ TARIXI ══ -->
+<section id="tarixi">
+  <div class="sec-label">Muzeylar tarixi</div>
+  <h2 class="sec-title">O'zbekiston Muzeylarining Rivojlanish Tarixi</h2>
+  <p class="sec-sub">XIX asrdan bugungi kungacha — muzeylarning shakllanishi va rivojlanishidagi muhim sanalар</p>
+
+  <div class="timeline">
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1876</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Toshkentda birinchi muzey ochildi</div>
+        <p class="tl-text">A.P.Fedchenko, N.A.Mayev, V.F.Oshanin, I.V.Mushketov kabi olimlarning sa'y-harakatlari bilan Toshkentda O'rta Osiyodagi birinchi muzey tashkil etildi. Bu hozirgi O'zbekiston tarixi davlat muzeyining poydevori bo'ldi. XX asrning boshida O'zbekistonda faqat 3 ta muzey mavjud edi.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1918</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">O'rta Osiyoning birinchi badiiy muzeyi</div>
+        <p class="tl-text">Toshkentda Xalq universiteti muzeyi sifatida O'zbekiston davlat san'at muzeyiga asos solingan — O'rta Osiyodagi ilk badiiy muzey. O'rta Osiyoda yashab ijod etgan rassomlarning 250 ga yaqin asarlari to'plana boshladi.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1927</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Hunarmandchilik ko'rgazmasi tashkil etildi</div>
+        <p class="tl-text">O'zbekiston ustalarining eng yaxshi ijod namunalari ko'rgazmasi tashkil qilindi. Keyinchalik bu doimiy ko'rgazmaga aylantirilib, "O'zbekiston xalq xo'jaligi ko'rgazmasi" nomini oldi va 1997-yilda amaliy san'at muzeyiga aylantirildi.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1929</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Qoraqalpog'iston muzey tarixi boshlandi</div>
+        <p class="tl-text">Markaziy Osiyodagi qadimiy muzeylardan biri bo'lmish Qoraqalpog'iston Respublikasi tarixi va madaniyati davlat muzeyiga To'rtko'l tumanida ilk ko'rgazmasi tashkil etildi.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1966</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Savitskiy san'at muzeyi ochildi</div>
+        <p class="tl-text">Nukus shahrida Igor Vitalyevich Savitskiy tashabbusi bilan san'at muzeyi tashkil etildi. Savitskiy Sovet davrida taqiqlangan avangard rassomlarning asarlarini yig'ib, saqlab qoldi. 1984-yildan muzeyga uning nomi berildi. Bugungi kunda "Cho'ldagi Luvr" nomi bilan jahonga mashhur.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1991</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Mustaqillik — muzeylar yangi bosqichda</div>
+        <p class="tl-text">O'zbekiston mustaqillikka erishgandan so'ng xalqning haqiqiy tarixiga bo'lgan qiziqishi keskin oshdi. Muzeylar davlat muhofazasiga olindi. 1992-yil 21-aprelda O'zbekiston tarixi Davlat muzeyi qayta tashkil etildi. Ko'plab yangi muzeylar ochildi: Boborahim Mashrab muzeyi, maqomchilar muzeyi va boshqalar.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1996</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Temuriylar tarixi davlat muzeyi va Olimpiya muzeyi ochildi</div>
+        <p class="tl-text">18-oktabrda Amir Temur tavalludining 660 yilligi munosabati bilan Temuriylar tarixi davlat muzeyi barpo etildi. Shu yilning 1-sentabrida Osiyodagi yagona Olimpiya shon-shuhrati muzeyi ham o'z ishini boshladi. Vazirlar Mahkamasining muzeylar to'g'risidagi qarorlari qabul qilindi.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">1998</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Muzeylar to'g'risidagi Farmon</div>
+        <p class="tl-text">1998-yil 12-yanvarda "Muzeylar faoliyatini tubdan yaxshilash va takomillashtirish to'g'risida" gi Farmon qabul qilindi. "O'zbekmuzey" jamg'armasi tuzildi. 1999-yildan uch tilda "Moziydan sado" jurnali chop etila boshlandi. 1999-yilda davlat tasarrufidagi muzeylar soni 81 taga yetdi.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">2002</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">Termiz arxeologiya muzeyi va yangi muzeylar</div>
+        <p class="tl-text">Termiz shahrining 2500-yillik yubileyi munosabati bilan Termiz arxeologiya muzeyi ochildi. Berdaq nomidagi Qoraqalpoq adabiyoti tarixi davlat muzeyi ham o'z faoliyatini boshladi.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-year">2008</div>
+      <div class="tl-line"></div>
+      <div class="tl-content">
+        <div class="tl-title">"Muzeylar to'g'risida"gi Qonun qabul qilindi</div>
+        <p class="tl-text">O'zbekiston Respublikasi Oliy Majlisi tomonidan "Muzeylar to'g'risida"gi Qonun qabul qilindi. Bu qonun muzey sohasining keng ko'lamda rivojlanishi uchun asosiy me'yor vazifasini o'tadi. Hozirgi kunda O'zbekistonda 350 dan ortiq muzey va muzey faoliyati bilan bog'liq ko'rgazma muassasalari mavjud.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ MANZILLAR VA ISH VAQTI ══ -->
+<section id="manzillar">
+  <div class="sec-label">Amaliy ma'lumot</div>
+  <h2 class="sec-title">Manzillar, Ish Vaqti va Narxlar</h2>
+  <p class="sec-sub">Tashrif buyurishdan oldin bilishingiz kerak bo'lgan asosiy ma'lumotlar</p>
+
+  <div class="address-grid">
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">O'zbekiston Tarixi Davlat Muzeyi</div>
+        <div class="addr-detail">
+          📍 Toshkent, Sharaf Rashidov ko'chasi, 3<br/>
+          ⏰ Seshanba–Yakshanba: 10:00–17:00 | Dushanba — dam olish<br/>
+          🌐 Uch tilda ekskursiya xizmati mavjud<br/>
+          🎫 Chipta narxi: 30 000–50 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge teal">Eng katta</div>
+    </div>
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">Temuriylar Tarixi Davlat Muzeyi</div>
+        <div class="addr-detail">
+          📍 Toshkent, Amir Temur xiyoboni yaqini<br/>
+          ⏰ Seshanba–Yakshanba: 10:00–17:00 | Dushanba — dam olish<br/>
+          🌐 temurid.uz — virtual 3D tur mavjud<br/>
+          🎫 Chipta: 30 000–60 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge">Mashhur</div>
+    </div>
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">O'zbekiston Davlat San'at Muzeyi</div>
+        <div class="addr-detail">
+          📍 Toshkent, Amir Temur shohko'chasi, 16<br/>
+          ⏰ Seshanba–Yakshanba: 10:00–18:00<br/>
+          🖼 50 000+ eksponat, 2 qavatli bino<br/>
+          🎫 Chipta: 20 000–40 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge gold">O'rta Osiyo #1</div>
+    </div>
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">Savitskiy nomidagi San'at Muzeyi</div>
+        <div class="addr-detail">
+          📍 Nukus, T.Qayipbergenov ko'chasi, 52<br/>
+          ⏰ Seshanba–Yakshanba: 09:00–17:00<br/>
+          🌍 "Guardian": Dunyoning eng ajoyib muzeylaridan biri<br/>
+          🎫 Chipta: 20 000–40 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge teal">Jahon nomi</div>
+    </div>
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">Amaliy San'at va Hunarmandchilik Tarixi Museyi</div>
+        <div class="addr-detail">
+          📍 Toshkent, Sharaf Rashidov ko'chasi, 15<br/>
+          ⏰ Dushanba–Shanba: 09:00–17:30 | Yakshanba — dam olish<br/>
+          🏺 Ganch va yog'och o'ymakorligi bilan bezatilgan bino<br/>
+          🎫 Chipta: 15 000–30 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge">Noyob bino</div>
+    </div>
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">Termiz Arxeologiya Muzeyi</div>
+        <div class="addr-detail">
+          📍 Termiz shahri, Surxondaryo viloyati<br/>
+          ⏰ Seshanba–Yakshanba: 09:00–17:00<br/>
+          🏛 Termizning 2500 yillik tarixi — bronza davridan o'rta asrlargacha<br/>
+          🎫 Chipta: 15 000–25 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge gold">Arxeologiya</div>
+    </div>
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">Samarqand Shahar Tarixi Muzeyi (Afrosiyob)</div>
+        <div class="addr-detail">
+          📍 Samarqand shahri, Afrosiyob shaharchasi<br/>
+          ⏰ Har kuni: 09:00–17:00<br/>
+          🎨 VII asrga oid noyob freskalar saqlanadi<br/>
+          🎫 Chipta: 20 000–40 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge teal">Noyob freska</div>
+    </div>
+
+    <div class="addr-card reveal">
+      <div>
+        <div class="addr-name">Olimpiya Shon-Shuhrati Muzeyi</div>
+        <div class="addr-detail">
+          📍 Toshkent shahri, Qoʻyliq ko'chasi<br/>
+          ⏰ Dushanba–Shanba: 09:00–18:00<br/>
+          🏅 Osiyodagi yagona Olimpiya shon-shuhrati muzeyi<br/>
+          🎫 Chipta: 10 000–20 000 so'm
+        </div>
+      </div>
+      <div class="addr-badge">Sport</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<div class="divider"></div>
+<footer>
+  <div>
+    <div class="ft-brand">O'zbekiston Muzeylari</div>
+    <p class="ft-about">
+      O'zbekistondagi 350 dan ortiq muzeyni yorituvchi to'liq ma'lumot manbai.
+      Tarix, san'at, arxeologiya, tabiat va sport — barcha yo'nalishdagi muzeylar haqida
+      batafsil ma'lumotlar, manzillar va ish vaqtlari.
+    </p>
+  </div>
+  <div class="ft-col">
+    <h4>Muzey turlari</h4>
+    <a href="#">Tarix muzeylari</a>
+    <a href="#">San'at muzeylari</a>
+    <a href="#">Arxeologiya</a>
+    <a href="#">Memorial muzeylar</a>
+    <a href="#">Uy-muzeylar</a>
+    <a href="#">Tabiat muzeylari</a>
+  </div>
+  <div class="ft-col">
+    <h4>Foydali</h4>
+    <a href="#">Ish vaqtlari</a>
+    <a href="#">Chipta narxlari</a>
+    <a href="#">Ekskursiyalar</a>
+    <a href="#">Virtual turlar</a>
+    <a href="#">Bolalar uchun</a>
+    <a href="#">Manzillar xaritasi</a>
+  </div>
+</footer>
+<div class="ft-bottom">
+  <span>© 2025 O'zbekiston Muzeylari. Barcha huquqlar himoyalangan.</span>
+  <span>Toshkent, O'zbekiston Respublikasi</span>
+</div>
+
+<script>
+const io = new IntersectionObserver(entries => {
+  entries.forEach((e,i) => {
+    if(e.isIntersecting){
+      setTimeout(()=> e.target.classList.add('vis'), i*80);
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
